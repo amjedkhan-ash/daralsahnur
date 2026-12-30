@@ -10,16 +10,16 @@ const SETTINGS={"promoText":"Free delivery on orders over QAR 300","promoPercent
 const PRODUCTS=[
  {
   "id": "p0",
-  "name": "Silk Satin Abaya",
+  "name": "Silk Satin Suit",
   "cat": "Women's Clothing",
   "sub": "Abayas",
-  "price": 320,
-  "sale": 260,
+  "price": 160,
+  "sale": 0,
   "sizes": "S,M,L,XL",
   "colors": "Black,Beige",
-  "stock": 12,
+  "stock": 10,
   "desc": "Flowing satin abaya with gold-trimmed sleeves.",
-  "img": "",
+  "img": "images/p1798641771443.jpg",
   "best": true,
   "feat": true,
   "ts": 1767000000000
