@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Dar Al Sahnur Admin</title>
+<style>
+:root{--bg:#f6ece1;--card:#fffaf5;--ink:#3a2e2a;--gold:#b08a45;--line:#e6d5c3}
+@media(prefers-color-scheme:dark){:root{--bg:#1f1719;--card:#2b2124;--ink:#f3e8d8;--gold:#d3ad68;--line:#43353a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:16px}
+.w{max-width:960px;margin:auto}h1{color:var(--gold);font-family:Georgia,serif;letter-spacing:.06em}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;margin:3px 0 9px}
+label{font-size:.85rem;opacity:.75}.btn{background:var(--gold);color:#fff;border:0;border-radius:20px;padding:9px 20px;cursor:pointer;font:inherit}.btn.o{background:none;border:1px solid var(--gold);color:var(--gold)}.btn.r{background:#b5483f}.s{padding:4px 12px;font-size:.85rem}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid var(--line)}
+img.t{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;display:none}
+</style></head><body><div class="w">
+<h1>DAR AL SAHNUR · ADMIN</h1>
+<div id="login" class="box"><h3>Sign in with your GitHub token</h3>
+<label>Repository</label><input id="repo" value="amjedkhan-ash/daralsahnur">
+<label>Access token (stays only in this browser)</label><input id="tok" type="password" placeholder="github_pat_...">
+<button class="btn" onclick="connect()">Connect</button></div>
+<div id="app" hidden>
+<div class="box"><h3>Shop settings</h3><div class="row"><div><label>WhatsApp number (country code, digits)</label><input id="swa"></div><div><label>Offer banner text</label><input id="spt"></div><div><label>Store-wide discount %</label><input id="spp" type="number" min="0" max="90"></div></div><button class="btn" onclick="saveSet()">Save settings</button></div>
+<div class="box"><h3>Products</h3><button class="btn s" onclick="edit()">+ Add product</button><div class="wrap"><table id="list"></table></div></div>
+<div class="box" id="form" hidden></div>
+<p><button class="btn o s" onclick="logout()">Sign out</button></p></div></div>
+<div id="toast"></div>
+<script>
+const $=i=>document.getElementById(i);let T="",R="",BR="",SHA="",D=null,HEAD="";
+try{T=localStorage.das_tok||"";R=localStorage.das_repo||"";if(R)$("repo").value=R;if(T)$("tok").value=T}catch(e){}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)};
+const gh=(p,o={})=>fetch("https://api.github.com/repos/"+R+p,{...o,headers:{Authorization:"Bearer "+T,Accept:"application/vnd.github+json"}});
+const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
+async function connect(){R=$("repo").value.trim();T=$("tok").value.trim();if(!R||!T)return toast("Enter repository and token");
+ try{const r=await gh("");if(!r.ok)return toast("Could not connect. Check the token and repository.");BR=(await r.json()).default_branch;
+ try{localStorage.das_tok=T;localStorage.das_repo=R}catch(e){}await load()}catch(e){toast("Connection failed")}}
+async function load(){const r=await gh("/contents/products.js?ref="+BR);if(!r.ok)return toast("products.js not found in the repository");const j=await r.json();SHA=j.sha;
+ const txt=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0)));HEAD=txt.slice(0,txt.indexOf("const WHATSAPP"));
+ try{D=new Function(txt+";return{WHATSAPP,SETTINGS,PRODUCTS}")()}catch(e){return toast("Could not read products.js")}
+ $("login").hidden=true;$("app").hidden=false;$("swa").value=D.WHATSAPP;$("spt").value=D.SETTINGS.promoText;$("spp").value=D.SETTINGS.promoPercent;draw()}
+function logout(){try{localStorage.removeItem("das_tok")}catch(e){}location.reload()}
+function draw(){$("list").innerHTML=D.PRODUCTS.map((p,i)=>`<tr><td>${p.img?`<img class="t" src="${esc(p.img)}" alt="">`:"🖼 "}${esc(p.name)}<br><small>${esc(p.cat)} · stock ${p.stock}</small></td><td>QAR ${p.price}${p.sale?` → ${p.sale}`:""}</td><td><button class="btn o s" onclick="edit(${i})">Edit</button> <button class="btn r s" onclick="del(${i})">Delete</button></td></tr>`).join("")}
+async function commit(msg){const body=JSON.stringify({message:msg,branch:BR,sha:SHA,content:b64(new TextEncoder().encode(HEAD+"const WHATSAPP="+JSON.stringify(D.WHATSAPP)+";\nconst SETTINGS="+JSON.stringify(D.SETTINGS)+";\nconst PRODUCTS="+JSON.stringify(D.PRODUCTS,null,1)+";\n"))});
+ const r=await gh("/contents/products.js",{method:"PUT",body});if(!r.ok){toast(r.status==409?"Out of date. Reloading…":"Save failed ("+r.status+"). Token needs Contents: read and write.");if(r.status==409)await load();return false}
+ SHA=(await r.json()).content.sha;toast("Saved. The live site updates in 1–2 minutes.");draw();return true}
+async function saveSet(){D.WHATSAPP=$("swa").value.replace(/\D/g,"");D.SETTINGS={promoText:$("spt").value,promoPercent:Math.min(90,Math.max(0,+$("spp").value||0))};await commit("Update shop settings")}
+async function del(i){if(!confirm("Delete "+D.PRODUCTS[i].name+"?"))return;const x=D.PRODUCTS.splice(i,1);if(!await commit("Delete product"))D.PRODUCTS.splice(i,0,x[0])}
+let cur=-1;
+function edit(i){cur=i===undefined?-1:i;const p=D.PRODUCTS[cur]||{cat:"Women's Clothing",sub:"",price:0,sale:0,stock:10,sizes:"One size",colors:"",desc:"",feat:false,best:false};
+ $("form").hidden=false;$("form").innerHTML=`<h3>${cur<0?"Add":"Edit"} product</h3><label>Name</label><input id="fn" value="${esc(p.name)}"><div class="row"><div><label>Category</label><select id="fc">${["Women's Clothing","Artificial Jewellery","Handmade Crochet"].map(c=>`<option ${c==p.cat?"selected":""}>${c}</option>`).join("")}</select></div><div><label>Subcategory</label><input id="fs" value="${esc(p.sub)}"></div><div><label>Price (QAR)</label><input id="fp" type="number" value="${p.price}"></div><div><label>Discount price (0 = none)</label><input id="fd" type="number" value="${p.sale||0}"></div><div><label>Stock</label><input id="fk" type="number" value="${p.stock}"></div></div><label>Sizes (comma separated)</label><input id="fz" value="${esc(p.sizes)}"><label>Colors (comma separated)</label><input id="fo" value="${esc(p.colors)}"><label>Description</label><textarea id="fe">${esc(p.desc)}</textarea><label><input type="checkbox" id="ff" style="width:auto" ${p.feat?"checked":""}> Featured</label> &nbsp; <label><input type="checkbox" id="fb" style="width:auto" ${p.best?"checked":""}> Best seller</label><br><label>Photo ${p.img?"(leave empty to keep current)":""}</label><input type="file" id="fi" accept="image/*"><button class="btn" onclick="saveP()">Save product</button> <button class="btn o" onclick="$('form').hidden=true">Cancel</button>`;$("form").scrollIntoView({behavior:"smooth"})}
+async function photo(f){const bm=await createImageBitmap(f),k=Math.min(1,900/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+ const bl=await new Promise(r=>c.toBlob(r,"image/jpeg",.85)),path="images/p"+Date.now()+".jpg";
+ const r=await gh("/contents/"+path,{method:"PUT",body:JSON.stringify({message:"Add product photo",branch:BR,content:b64(new Uint8Array(await bl.arrayBuffer()))})});if(!r.ok)throw new Error("upload");return path}
+async function saveP(){const n=$("fn").value.trim(),price=+$("fp").value;if(!n||price<=0)return toast("Name and price are required");
+ const o=D.PRODUCTS[cur]||{id:"p"+Date.now(),img:"",ts:Date.now()};const old={...o};
+ Object.assign(o,{name:n,cat:$("fc").value,sub:$("fs").value.trim(),price,sale:+$("fd").value||0,stock:Math.max(0,+$("fk").value|0),sizes:$("fz").value,colors:$("fo").value,desc:$("fe").value,feat:$("ff").checked,best:$("fb").checked});
+ try{const f=$("fi").files[0];if(f){toast("Uploading photo…");o.img=await photo(f)}}catch(e){return toast("Photo upload failed")}
+ if(cur<0)D.PRODUCTS.unshift(o);
+ if(await commit((cur<0?"Add ":"Update ")+n))$("form").hidden=true;else if(cur>=0)Object.assign(o,old);else D.PRODUCTS.shift()}
+if(T&&R)connect();
+</script></body></html>

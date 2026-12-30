@@ -16,3 +16,7 @@ Edit `price` (normal) and `sale` (discount price, 0 = none) in `products.js`, th
 
 ## WhatsApp number
 Change `WHATSAPP` at the top of `products.js` (country code, digits only).
+
+## Admin panel (admin.html)
+Open `https://<your-github-username>.github.io/<repo>/admin.html`, paste your GitHub token, and manage products, photos, prices, stock, offers and the WhatsApp number. Changes are saved to the repo and go live in 1-2 minutes.
+Token: GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate. Select only this repository, set Contents to Read and write. Never share the token.
