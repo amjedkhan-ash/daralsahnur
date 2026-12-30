@@ -69,39 +69,28 @@ footer{background:var(--cream);padding:34px 18px;text-align:center;color:var(--m
 <div class="page" id="p-work"><h2>Our Work</h2><div id="workg"></div></div>
 <div class="page" id="p-contact"><h2>Contact Us</h2><div class="two"><div class="box"><label>Name</label><input id="cn"><label>Email</label><input id="ce" type="email"><label>Phone</label><input id="cp" type="tel"><label>Message</label><textarea id="cm" rows="4"></textarea><button class="btn" onclick="contact()">Send</button></div>
 <div class="box"><h3>Get in touch</h3><p>📍 Doha, Qatar<br>✉ hello@daralsahnur.com<br>📞 +974 0000 0000<br>Daily 10:00–22:00</p><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp Us</a><p>Instagram · Facebook · TikTok: @daralsahnur</p></div></div></div>
-<div class="page" id="p-track"><h2>Track Your Order</h2><div class="box" style="max-width:520px"><label>Order ID</label><input id="to" placeholder="DAS-XXXXXX"><label>Phone number</label><input id="tp" type="tel"><button class="btn" onclick="track()">Track</button></div><div id="tres"></div></div>
+<div class="page" id="p-track"><h2>Track Your Order</h2><div class="box" style="max-width:520px"><label>Order ID</label><input id="to" placeholder="ASH-XXXXXX"><label>Phone number</label><input id="tp" type="tel"><button class="btn" onclick="track()">Track</button></div><div id="tres"></div></div>
 <div class="page" id="p-wishlist"><h2>Wishlist</h2><div class="grid" id="wl"></div></div>
 <div class="page" id="p-cart"><h2>Shopping Cart</h2><div id="cartv"></div></div>
-<div class="page" id="p-checkout"><h2>Checkout</h2><div class="two"><div class="box"><label>Full name</label><input id="kn"><label>Phone</label><input id="kp" type="tel"><label>City / Area</label><input id="kc"><label>Zone</label><input id="kz"><label>Street</label><input id="ks"><label>Building</label><input id="kb"><label>Delivery instructions</label><textarea id="ki" rows="2"></textarea><label>Payment</label><select id="pay"><option>Cash on Delivery</option></select></div><div class="box"><h3>Review order</h3><div id="rev"></div><button class="btn" onclick="place()">Confirm Order</button></div></div></div>
-<div class="page" id="p-confirm"><div class="hero"><h2>Thank you!</h2><p>Your order was received. Pay cash on delivery.</p><h1 id="oid"></h1><p>Save this Order ID to track your order.</p><button class="btn" onclick="go('track')">Track Order</button></div></div>
-<div class="page" id="p-admin"><h2>Admin Dashboard</h2><div id="adm"></div></div>
+<div class="page" id="p-checkout"><h2>Checkout</h2><div class="two"><div class="box"><label>Full name</label><input id="kn"><label>Phone</label><input id="kp" type="tel"><label>City / Area</label><input id="kc"><label>Zone</label><input id="kz"><label>Street</label><input id="ks"><label>Building</label><input id="kb"><label>Delivery instructions</label><textarea id="ki" rows="2"></textarea><label>Payment</label><select id="pay"><option>Cash on Delivery</option></select></div><div class="box"><h3>Review order</h3><div id="rev"></div><button class="btn" onclick="place()">Place Order via WhatsApp</button></div></div></div>
+<div class="page" id="p-confirm"><div class="hero"><h2>Thank you!</h2><p>Press the button to send your order to us on WhatsApp. You pay cash on delivery.</p><h1 id="oid"></h1><p>Save this Order ID. Your order is not sent until you press Send in WhatsApp.</p><a class="btn" id="wsend" target="_blank" rel="noopener">Send Order on WhatsApp</a> <button class="btn o" onclick="go('track')">Track Order</button></div></div>
 </main>
 <footer><b class="logo">DAR AL SAHNUR</b><br>A Touch of Elegance in Everything.<br>Cash on delivery · Home delivery across Qatar<br>© 2026 Dar Al Sahnur</footer>
 <div class="modal" id="md" onclick="if(event.target===this)this.classList.remove('on')"><div id="mdc"></div></div>
 <div id="toast"></div>
+<script src="products.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CATS={"Women's Clothing":"👗","Artificial Jewellery":"💎","Handmade Crochet":"🧶"};
-const SEED=[
-["Silk Satin Abaya","Women's Clothing","Abayas",320,260,"S,M,L,XL","Black,Beige",12,"Flowing satin abaya with gold-trimmed sleeves.",1],
-["Floral Maxi Dress","Women's Clothing","Dresses",240,0,"S,M,L","Pink,Cream",8,"Soft chiffon maxi dress for every occasion.",1],
-["Linen Co-ord Set","Women's Clothing","Sets",210,170,"S,M,L","Sand,White",5,"Breathable linen top and trousers.",0],
-["Pearl Drop Earrings","Artificial Jewellery","Earrings",65,0,"One size","Gold,Silver",30,"Pearl drops with a gold-plated finish.",1],
-["Layered Gold Necklace","Artificial Jewellery","Necklaces",95,75,"One size","Gold",20,"Delicate layered chain, tarnish resistant.",0],
-["Crystal Bracelet Set","Artificial Jewellery","Bracelets",80,0,"One size","Gold,Rose",0,"Set of three sparkling bracelets.",0],
-["Crochet Tote Bag","Handmade Crochet","Bags",150,120,"One size","Cream,Pink,Brown",10,"Handmade cotton crochet tote.",1],
-["Crochet Baby Blanket","Handmade Crochet","Home & Baby",180,0,"One size","White,Soft Pink",6,"Ultra-soft handmade blanket.",0],
-["Crochet Flower Hairband","Handmade Crochet","Accessories",35,0,"One size","Pink,Cream,Lilac",25,"Dainty handmade flowers on a soft band.",0]];
-let P=[],ORD=[],promo={text:"Free delivery on orders over QAR 300",pct:0},db=null,isAdmin=false,uid=null,seeded=false;
+let P=PRODUCTS,promo={text:SETTINGS.promoText,pct:SETTINGS.promoPercent},isAdmin=false;
 let cart=ld("cart"),wish=ld("wish"),ordersMine=ld("mine");
 function ld(k){try{return JSON.parse(localStorage.getItem("das_"+k))||[]}catch(e){return[]}}
 function sv(k,v){try{localStorage.setItem("das_"+k,JSON.stringify(v))}catch(e){}}
 const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2200)};
 const eff=p=>{let b=p.sale>0?p.sale:p.price;return Math.round(b*(1-(promo.pct||0)/100))};
 const money=n=>"QAR "+Number(n).toLocaleString();
-const sample=()=>SEED.map((s,i)=>({id:"s"+i,name:s[0],cat:s[1],sub:s[2],price:s[3],sale:s[4],sizes:s[5],colors:s[6],stock:s[7],desc:s[8],best:s[9],feat:i%2==0,ts:Date.now()-i*1000}));
-function prods(){return P.length?P:sample()}
+function prods(){return P}
 const NAV=[["home","Home"],["shop","Shop"],["about","About"],["services","Services"],["work","Our Work"],["contact","Contact"],["track","Track Order"]];
 function go(p){if(p=="admin"&&!isAdmin){toast("Admin access only");p="home"}location.hash=p;show()}
 function show(){let h=(location.hash||"#home").slice(1);if(!$("p-"+h)||(h=="admin"&&!isAdmin))h="home";document.querySelectorAll(".page").forEach(e=>e.classList.toggle("on",e.id=="p-"+h));
@@ -132,46 +121,19 @@ const tot=()=>lines().reduce((a,l)=>a+l.price*l.qty,0);
 function cartv(){const L=lines();$("cartv").innerHTML=L.length?`<div class="wrap"><table>${L.map((l,i)=>`<tr><td>${esc(l.name)}<br><small>${esc(l.size)} · ${esc(l.color)}</small></td><td>${money(l.price)}</td><td><button class="btn s o" onclick="qty(${i},-1)">−</button> ${l.qty} <button class="btn s o" onclick="qty(${i},1)">+</button></td><td>${money(l.price*l.qty)}</td></tr>`).join("")}</table></div><h3>Total: ${money(tot())}</h3><button class="btn" onclick="go('checkout')">Checkout</button>`:"<p>Your cart is empty.</p>"}
 function qty(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);sv("cart",cart);updc();cartv()}
 function rev(){const L=lines();$("rev").innerHTML=L.map(l=>`<p>${esc(l.name)} × ${l.qty} <span style="float:right">${money(l.price*l.qty)}</span></p>`).join("")+`<hr><b>Total (Cash on Delivery): ${money(tot())}</b><p></p>`}
-async function place(){const g=i=>$(i).value.trim(),L=lines();
+function place(){const g=i=>$(i).value.trim(),L=lines();
  if(!L.length)return toast("Cart is empty");
  if(g("kn").length<3||!/^[+\d\s-]{7,15}$/.test(g("kp"))||!g("kc")||!g("ks"))return toast("Please complete name, valid phone, area and street");
- if(!db)return toast("Orders need a connection. Please open the shared link.");
- const id="DAS-"+Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>b.toString(36).padStart(2,"0")).join("").slice(0,6).toUpperCase();
- const o={id,name:g("kn"),phone:g("kp").replace(/\D/g,""),city:g("kc"),zone:g("kz"),street:g("ks"),building:g("kb"),notes:g("ki"),items:L.map(l=>({id:l.id,name:l.name,price:l.price,qty:l.qty,size:l.size,color:l.color})),total:tot(),pay:"COD",status:"Order Received",ts:Date.now()};
- try{await db.collection("orders").doc(id).set(o);cart=[];sv("cart",cart);updc();$("oid").textContent=id;go("confirm")}catch(e){toast("Could not place order, try again")}}
-const STEPS=["Order Received","Order Confirmed","Processing","Shipped","Out for Delivery","Delivered"];
-async function track(){const id=$("to").value.trim().toUpperCase(),ph=$("tp").value.replace(/\D/g,"");const r=$("tres");
- if(!db)return r.innerHTML="<p>Tracking is unavailable right now.</p>";
- try{const s=await db.collection("orders").doc(id).get(),o=s.exists&&s.data();
- if(!o||o.phone!==ph)return r.innerHTML="<p>No order found for these details.</p>";
- const i=STEPS.indexOf(o.status);r.innerHTML=`<h3>${esc(o.id)}: ${esc(o.status)}</h3>`+(o.status=="Cancelled"?'<p style="color:#b5483f">This order was cancelled.</p>':`<div class="tl">${STEPS.map((s,k)=>`<div class="st ${k<=i?"d":""}"><i>${k<=i?"✓":k+1}</i>${s}</div>`).join("")}</div>`)+`<p>Total ${money(o.total)} · Cash on Delivery</p>`}catch(e){r.innerHTML="<p>No order found for these details.</p>"}}
-function contact(){if(!$("cn").value.trim()||!$("cm").value.trim())return toast("Name and message required");const m=encodeURIComponent(`Hello Dar Al Sahnur, I'm ${$("cn").value}. ${$("cm").value}`);window.open("https://wa.me/97400000000?text="+m,"_blank");}
+ const id="ASH-"+Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>b.toString(36).padStart(2,"0")).join("").slice(0,6).toUpperCase();
+ const t=`*New Order ${id}*\nName: ${g("kn")}\nPhone: ${g("kp")}\nArea: ${g("kc")}\nZone: ${g("kz")}\nStreet: ${g("ks")}\nBuilding: ${g("kb")}\nNotes: ${g("ki")}\n\n`+L.map(l=>`• ${l.name} (${l.size}, ${l.color}) x${l.qty} = ${money(l.price*l.qty)}`).join("\n")+`\n\n*Total: ${money(tot())}*\nPayment: Cash on Delivery`;
+ const url="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(t);
+ cart=[];sv("cart",cart);updc();$("oid").textContent=id;$("wsend").href=url;go("confirm");window.open(url,"_blank")}
+function track(){const id=$("to").value.trim().toUpperCase(),ph=$("tp").value.trim();if(!id)return toast("Enter your Order ID");
+ const t=`Hello Dar Al Sahnur, please update me on my order ${id}${ph?" (phone "+ph+")":""}.`;$("tres").innerHTML=`<p>We confirm every order personally on WhatsApp.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}">Ask for order status on WhatsApp</a>`}
+function contact(){if(!$("cn").value.trim()||!$("cm").value.trim())return toast("Name and message required");const m=encodeURIComponent(`Hello Dar Al Sahnur, I'm ${$("cn").value}. ${$("cm").value}`);window.open("https://wa.me/"+WHATSAPP+"?text="+m,"_blank");}
 function news(){toast("Thanks for subscribing!");$("nl").value=""}
-$("wa").href="https://wa.me/97400000000";
+$("wa").href="https://wa.me/"+WHATSAPP;
 $("svc").innerHTML=[["🛍","Online Shopping","Browse the full collection any time."],["💵","Cash on Delivery","Pay in QAR when your order arrives."],["🚚","Home Delivery","Delivered to your door across Qatar."],["💬","Customer Support","Reach us on WhatsApp, phone or email."],["📦","Order Tracking","Follow your order with your ID and phone."],["✨","Easy Ordering","Add to cart, enter your address, confirm."]].map(s=>`<div class="box"><div style="font-size:2rem">${s[0]}</div><h3>${s[1]}</h3>${s[2]}</div>`).join("");
-/* ADMIN */
-function admin(){if(!isAdmin)return;const sales=ORD.filter(o=>!["Cancelled"].includes(o.status)).reduce((a,o)=>a+o.total,0);
- const cust=Object.values(Object.fromEntries(ORD.map(o=>[o.phone,o])));
- $("adm").innerHTML=`<div class="two"><div class="box">Orders<div class="stat">${ORD.length}</div></div><div class="box">Sales<div class="stat">${money(sales)}</div></div><div class="box">Delivered<div class="stat">${ORD.filter(o=>o.status=="Delivered").length}</div></div><div class="box">Pending<div class="stat">${ORD.filter(o=>o.status=="Order Received").length}</div></div></div>
- <section class="blk"><h3>Promotions</h3><div class="tools"><input id="ptx" value="${esc(promo.text)}"><input id="ppc" type="number" min="0" max="90" value="${promo.pct}" placeholder="Store-wide % off"><button class="btn" onclick="savePromo()">Save</button></div></section>
- <section class="blk"><h3>Orders</h3><div class="wrap"><table>${ORD.sort((a,b)=>b.ts-a.ts).map(o=>`<tr><td><b>${esc(o.id)}</b><br>${esc(o.name)}<br>${esc(o.phone)}</td><td>${esc([o.city,o.zone,o.street,o.building].join(", "))}<br><small>${esc(o.notes)}</small></td><td>${o.items.map(i=>esc(i.name)+" ×"+i.qty).join("<br>")}<br><b>${money(o.total)}</b></td><td><select onchange="setSt('${esc(o.id)}',this.value)">${[...STEPS,"Cancelled"].map(s=>`<option ${s==o.status?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")||"<tr><td>No orders yet.</td></tr>"}</table></div></section>
- <section class="blk"><h3>Customers</h3><div class="wrap"><table>${cust.map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${esc(o.city)}</td></tr>`).join("")||"<tr><td>None yet.</td></tr>"}</table></div></section>
- <section class="blk"><h3>Products</h3><button class="btn s" onclick="pf()">+ Add product</button> ${P.length?"":'<button class="btn s o" onclick="seed()">Load sample products to database</button>'}<div class="wrap"><table>${P.map(p=>`<tr><td>${esc(p.name)}<br><small>${esc(p.cat)} / ${esc(p.sub)}</small></td><td>${money(p.price)}${p.sale?` → ${money(p.sale)}`:""}</td><td>Stock ${p.stock}</td><td><button class="btn s o" onclick="pf('${p.id}')">Edit</button> <button class="btn s r" onclick="delp('${p.id}')">Delete</button></td></tr>`).join("")}</table></div></section>`}
-async function setSt(id,s){const o=ORD.find(x=>x.id==id);try{if(s=="Order Confirmed"&&o.status=="Order Received")for(const i of o.items){const p=P.find(x=>x.id==i.id);if(p)await db.collection("products").doc(p.id).update({stock:Math.max(0,p.stock-i.qty)})}
- await db.collection("orders").doc(id).update({status:s});toast("Status updated")}catch(e){toast("Update failed")}}
-async function savePromo(){try{await db.collection("settings").doc("promo").set({text:$("ptx").value,pct:Math.min(90,Math.max(0,+$("ppc").value||0))});toast("Saved")}catch(e){toast("Failed")}}
-async function seed(){try{for(const p of sample()){const{id,...d}=p;await db.collection("products").doc("p"+id).set(d)}toast("Sample products loaded")}catch(e){toast("Failed")}}
-async function delp(id){if(confirm("Delete this product?"))try{await db.collection("products").doc(id).delete()}catch(e){toast("Failed")}}
-function pf(id){const p=P.find(x=>x.id==id)||{cat:Object.keys(CATS)[0],stock:10,sizes:"One size",colors:"",price:0,sale:0};
- $("mdc").innerHTML=`<h3>${id?"Edit":"Add"} product</h3><label>Name</label><input id="fn" value="${esc(p.name)}"><label>Category</label><select id="fcat">${Object.keys(CATS).map(c=>`<option ${c==p.cat?"selected":""}>${c}</option>`).join("")}</select><label>Subcategory</label><input id="fsub" value="${esc(p.sub)}"><div class="tools"><div><label>Price</label><input id="fpr" type="number" value="${p.price}"></div><div><label>Discount price (0 = none)</label><input id="fsa" type="number" value="${p.sale||0}"></div><div><label>Stock</label><input id="fst" type="number" value="${p.stock}"></div></div><label>Sizes (comma separated)</label><input id="fsz" value="${esc(p.sizes)}"><label>Colors (comma separated)</label><input id="fco" value="${esc(p.colors)}"><label>Description</label><textarea id="fde">${esc(p.desc)}</textarea><label>Image</label><input type="file" id="fim" accept="image/*"><button class="btn" onclick="savep('${id||""}')">Save</button>`;$("md").classList.add("on")}
-async function savep(id){const d={name:$("fn").value.trim(),cat:$("fcat").value,sub:$("fsub").value.trim(),price:+$("fpr").value,sale:+$("fsa").value,stock:Math.max(0,+$("fst").value|0),sizes:$("fsz").value,colors:$("fco").value,desc:$("fde").value,ts:Date.now()};
- if(!d.name||d.price<=0)return toast("Name and price required");const old=P.find(x=>x.id==id);if(old){d.img=old.img;d.best=old.best;d.feat=old.feat;d.ts=old.ts}
- try{const f=$("fim").files[0];if(f){const a=await claude.use("assets");if(a){d.img=(await a.upload(f)).url}else toast("Image upload needs editor access")}
- const ref=db.collection("products").doc(id||"p"+Date.now());await(id?ref.update(d):ref.set(d));$("md").classList.remove("on");toast("Saved")}catch(e){toast("Save failed")}}
 /* BOOT */
 addEventListener("hashchange",show);show();grids();
-(async()=>{try{const u=await claude.use("user");isAdmin=!!(u&&await u.canEdit());db=await claude.use("db");
- if(db){db.collection("products").onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()}));grids();if(location.hash=="#admin")admin()});
- db.collection("orders").onSnapshot(s=>{ORD=s.docs.map(d=>d.data());if(location.hash=="#admin")admin()},()=>{});
- db.collection("settings").doc("promo").onSnapshot(s=>{if(s.exists)promo=s.data();grids()})}}catch(e){}show()})();
 </script></body></html>
