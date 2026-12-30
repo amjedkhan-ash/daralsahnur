@@ -29,7 +29,7 @@ const PRODUCTS=[
   "name": "Floral Maxi Dress",
   "cat": "Women's Clothing",
   "sub": "Dresses",
-  "price": 240,
+  "price": 180,
   "sale": 0,
   "sizes": "S,M,L",
   "colors": "Pink,Cream",
