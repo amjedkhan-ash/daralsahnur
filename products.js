@@ -5,8 +5,8 @@
    (upload photos into the images folder; leave "" to show an icon),
    feat = show in Featured, best = show in Best Sellers.
    New Arrivals shows the products with the highest ts (newest). */
-const WHATSAPP="97400000000";
-const SETTINGS={promoText:"Free delivery on orders over QAR 300",promoPercent:0};
+const WHATSAPP="97431374877";
+const SETTINGS={"promoText":"Free delivery on orders over QAR 300","promoPercent":0};
 const PRODUCTS=[
  {
   "id": "p0",
